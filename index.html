@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bij5 — Intern bestelformulier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #16140F;          /* diep antraciet/zwart */
+    --bg-2: #221E18;        /* iets lichter voor secties */
+    --card: #2C2720;        /* kaart-achtergrond */
+    --card-2: #383128;      /* invoervelden */
+    --copper: #E6B583;      /* warm koper/tan accent (hoog contrast) */
+    --copper-soft: #DBA46D; /* subkop koper */
+    --btn: #E7AC78;         /* peach knop (zoals Contact-knop) */
+    --btn-hover: #F2BC89;
+    --text: #F6F2EB;        /* heldere tekst, hoog contrast */
+    --text-soft: #D6CEC2;   /* zachte body-tekst */
+    --border: #51483C;      /* subtiele rand */
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-soft);
+    font-family: 'Lato', sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Sfeervolle achtergrond: warme gloed (kaarslicht/lampen) + vignet + textuur.
+     Werkt volledig offline. Plaats optioneel een 'background.jpg' naast dit
+     bestand en die verschijnt automatisch achter de gloed. */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(231,172,120,0.22), transparent 55%),
+      radial-gradient(90% 60% at 50% 110%, rgba(120,75,40,0.18), transparent 60%),
+      linear-gradient(180deg, #1C1812 0%, #16140F 55%, #100E0A 100%);
+  }
+  .bg-layer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(18,15,11,0.55), rgba(18,15,11,0.78)),
+      url('background.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: 0; /* 0 wanneer geen foto; toont vanzelf als background.jpg bestaat */
+  }
+  /* Subtiele diagonale streeptextuur zoals op de site */
+  .bg-layer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      115deg,
+      rgba(255,255,255,0.018) 0px,
+      rgba(255,255,255,0.018) 1px,
+      transparent 1px,
+      transparent 24px
+    );
+  }
+
+  .wrap {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 30px 18px 56px;
+  }
+
+  /* Header */
+  header { text-align: center; padding: 18px 0 6px; }
+  header .logo {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(3.4rem, 16vw, 4.2rem);
+    color: var(--text);
+    line-height: 1;
+    margin: 0;
+    text-shadow: 0 2px 24px rgba(231,172,120,0.25);
+  }
+  header .logo-sub {
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    font-size: 0.74rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--copper);
+    margin-top: 8px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: clamp(1.7rem, 7vw, 2.1rem);
+    color: var(--text);
+    margin: 28px 0 8px;
+    line-height: 1.2;
+  }
+  header .subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--copper);
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header .subtitle::after {
+    content: "";
+    width: 36px;
+    height: 1px;
+    background: var(--copper);
+    opacity: 0.8;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 26px 0 28px;
+    color: var(--copper);
+  }
+  .divider::before,
+  .divider::after {
+    content: "";
+    height: 1px;
+    background: var(--border);
+    flex: 1;
+    max-width: 160px;
+  }
+  .divider span { font-size: 1.05rem; }
+
+  .intro {
+    background: rgba(34,30,24,0.7);
+    backdrop-filter: blur(2px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-size: 1rem;
+    color: var(--text-soft);
+    margin-bottom: 28px;
+  }
+
+  /* Product cards */
+  .product {
+    background: rgba(44,39,32,0.82);
+    backdrop-filter: blur(2px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+  }
+  .product .name {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: 1.22rem;
+    color: var(--text);
+  }
+  .product .unit {
+    display: block;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.84rem;
+    letter-spacing: 0.5px;
+    color: var(--copper);
+    margin-top: 3px;
+  }
+  .qty { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+  .qty button {
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--copper);
+    font-size: 1.5rem;
+    line-height: 1;
+    border-radius: 11px;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .qty button:hover { border-color: var(--copper); }
+  .qty button:active { background: var(--border); }
+  .qty input {
+    width: 58px;
+    height: 48px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-family: 'Lato', sans-serif;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--text);
+    background: var(--card-2);
+  }
+  .qty input:focus { outline: 2px solid var(--copper); outline-offset: 1px; }
+
+  /* Fields */
+  .field { margin-top: 24px; }
+  .field label {
+    display: block;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 9px;
+    color: var(--text);
+  }
+  .field label .req { color: var(--copper); }
+  textarea, input[type=text] {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-family: 'Lato', sans-serif;
+    font-size: 1.05rem;
+    color: var(--text);
+    background: var(--card-2);
+    resize: vertical;
+  }
+  textarea { min-height: 96px; }
+  textarea::placeholder, input::placeholder { color: #948A7C; }
+  textarea:focus, input[type=text]:focus {
+    outline: 2px solid var(--copper);
+    outline-offset: 1px;
+  }
+
+  select#naam {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 44px 13px 15px;
+    font-family: 'Lato', sans-serif;
+    font-size: 1.05rem;
+    color: var(--text);
+    background-color: var(--card-2);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23E6B583' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+  }
+  select#naam:focus { outline: 2px solid var(--copper); outline-offset: 1px; }
+  select#naam:invalid { color: #948A7C; }
+  select#naam option { color: #1a1610; background: #f3ede4; }
+  .error-msg {
+    color: var(--copper);
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-top: 7px;
+    display: none;
+  }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%;
+    margin-top: 30px;
+    padding: 18px;
+    background: var(--btn);
+    color: #2a1c10;
+    border: none;
+    border-radius: 13px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.28rem;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(231,172,120,0.3);
+    transition: background 0.15s;
+  }
+  .submit-btn:hover { background: var(--btn-hover); }
+  .submit-btn:active { transform: translateY(1px); }
+
+  .confirm {
+    display: none;
+    margin-top: 18px;
+    padding: 15px 16px;
+    background: rgba(44,39,32,0.9);
+    border: 1px solid var(--copper);
+    border-radius: 12px;
+    color: var(--copper);
+    font-weight: 700;
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    color: var(--text-soft);
+    opacity: 0.7;
+  }
+
+  /* Extra mobiele optimalisatie */
+  @media (max-width: 380px) {
+    body { font-size: 16px; }
+    .wrap { padding: 24px 14px 48px; }
+    .product { padding: 14px 14px; }
+    .product .name { font-size: 1.12rem; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="wrap">
+  <header>
+    <p class="logo">Bij5</p>
+    <div class="logo-sub">Grand Café &middot; Restaurant</div>
+    <h1>Intern bestelformulier</h1>
+    <div class="subtitle">Voorraad &amp; inkoop</div>
+  </header>
+
+  <div class="divider"><span>&#10038;</span></div>
+
+  <div class="intro">
+    Controleer de hoeveelheden en pas ze aan waar nodig. Druk daarna op
+    &lsquo;Verstuur bestelling&rsquo; om de e-mail te openen.
+  </div>
+
+  <div id="products"></div>
+
+  <div class="field">
+    <label for="opmerkingen">Overige opmerkingen / extra producten</label>
+    <textarea id="opmerkingen" placeholder="Bijv. extra bestelling, opmerkingen voor de leverancier&hellip;"></textarea>
+  </div>
+
+  <div class="field">
+    <label for="naam">Ingediend door <span class="req">*</span></label>
+    <select id="naam">
+      <option value="" selected disabled hidden>Kies je naam&hellip;</option>
+      <option value="Martijn">Martijn</option>
+      <option value="Quin">Quin</option>
+      <option value="Tiska">Tiska</option>
+      <option value="Nik">Nik</option>
+      <option value="Bart">Bart</option>
+      <option value="Kevin">Kevin</option>
+      <option value="Clancy">Clancy</option>
+      <option value="Sabina">Sabina</option>
+      <option value="Tonnie">Tonnie</option>
+      <option value="Stacey">Stacey</option>
+      <option value="__anders">Anders&hellip;</option>
+    </select>
+    <input type="text" id="naam-anders" placeholder="Vul je naam in" autocomplete="name" style="display:none; margin-top:10px;">
+    <div class="error-msg" id="naam-error">Kies of vul je naam in voordat je de bestelling verstuurt.</div>
+  </div>
+
+  <button class="submit-btn" id="verstuur">Verstuur bestelling</button>
+
+  <div class="confirm" id="confirm">
+    Je mail-app wordt geopend. Druk op verzenden om de bestelling door te sturen.
+  </div>
+
+  <footer>Grand Café Restaurant Bij5 &middot; Naaldwijk</footer>
+</div>
+
+<script>
+  // Ontvanger — pas dit e-mailadres hier aan indien nodig
+  var ONTVANGER = "ferdi@brasseriemirell.nl";
+
+  var PRODUCTEN = [
+    { naam: "Toiletpapier",              standaard: 2, eenheid: "dozen" },
+    { naam: "Handdoekjes",               standaard: 1, eenheid: "doos" },
+    { naam: "Frituurvet",                standaard: 4, eenheid: "pakken" },
+    { naam: "Zonnebloemolie",            standaard: 2, eenheid: "flessen" },
+    { naam: "Servetten",                 standaard: 3, eenheid: "pakken" },
+    { naam: "Porchette (bestekzakjes)",  standaard: 2, eenheid: "dozen" }
+  ];
+
+  var container = document.getElementById("products");
+
+  PRODUCTEN.forEach(function (p, i) {
+    var card = document.createElement("div");
+    card.className = "product";
+    card.innerHTML =
+      '<div>' +
+        '<span class="name">' + p.naam + '</span>' +
+        '<span class="unit">' + p.eenheid + '</span>' +
+      '</div>' +
+      '<div class="qty">' +
+        '<button type="button" data-act="min" aria-label="Minder">&#8722;</button>' +
+        '<input type="number" inputmode="numeric" min="0" step="1" id="prod-' + i + '" value="' + p.standaard + '">' +
+        '<button type="button" data-act="plus" aria-label="Meer">&#43;</button>' +
+      '</div>';
+    container.appendChild(card);
+
+    var input = card.querySelector("input");
+    card.querySelectorAll("button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var v = parseInt(input.value, 10);
+        if (isNaN(v)) v = 0;
+        if (btn.dataset.act === "plus") v += 1;
+        else v = Math.max(0, v - 1);
+        input.value = v;
+      });
+    });
+  });
+
+  function vandaag() {
+    var d = new Date();
+    return String(d.getDate()).padStart(2, "0") + "-" +
+           String(d.getMonth() + 1).padStart(2, "0") + "-" +
+           d.getFullYear();
+  }
+
+  function nu() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" +
+           String(d.getMinutes()).padStart(2, "0");
+  }
+
+  var naamSelect = document.getElementById("naam");
+  var naamAnders = document.getElementById("naam-anders");
+
+  naamSelect.addEventListener("change", function () {
+    if (naamSelect.value === "__anders") {
+      naamAnders.style.display = "block";
+      naamAnders.focus();
+    } else {
+      naamAnders.style.display = "none";
+    }
+  });
+
+  document.getElementById("verstuur").addEventListener("click", function () {
+    var err = document.getElementById("naam-error");
+    var naam;
+    var focusEl;
+
+    if (naamSelect.value === "__anders") {
+      naam = naamAnders.value.trim();
+      focusEl = naamAnders;
+    } else {
+      naam = naamSelect.value.trim();
+      focusEl = naamSelect;
+    }
+
+    if (!naam) {
+      err.style.display = "block";
+      focusEl.focus();
+      focusEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    err.style.display = "none";
+
+    var datum = vandaag();
+    var tijd = nu();
+    var regels = [];
+
+    PRODUCTEN.forEach(function (p, i) {
+      var v = parseInt(document.getElementById("prod-" + i).value, 10);
+      if (!isNaN(v) && v > 0) {
+        regels.push("- " + p.naam + ": " + v + " " + p.eenheid);
+      }
+    });
+
+    var opmerkingen = document.getElementById("opmerkingen").value.trim();
+
+    var body = "Bestelling Grand Café Bij5\n";
+    body += "Ingediend door: " + naam + "\n";
+    body += "Datum: " + datum + "\n";
+    body += "Tijd: " + tijd + " uur\n\n";
+
+    if (regels.length) {
+      body += "Producten:\n" + regels.join("\n") + "\n";
+    } else {
+      body += "Geen producten geselecteerd (alle hoeveelheden op 0).\n";
+    }
+
+    if (opmerkingen) {
+      body += "\nOpmerkingen / extra producten:\n" + opmerkingen + "\n";
+    }
+
+    var onderwerp = "Bestelling Bij5 — " + naam + " — " + datum + " " + tijd;
+
+    var url = "mailto:" + ONTVANGER +
+              "?subject=" + encodeURIComponent(onderwerp) +
+              "&body=" + encodeURIComponent(body);
+
+    document.getElementById("confirm").style.display = "block";
+    window.location.href = url;
+  });
+</script>
+</body>
+</html>
